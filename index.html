@@ -694,7 +694,7 @@ header{box-shadow:0 8px 28px rgba(0,60,40,.08)}
    <div class="hint">আসল ছবি দিলে ক্রেতার আস্থা বাড়ে। ছবি না দিলে উপরের স্টাইল-কভার ব্যবহার হবে।</div>
    <label class="fl">আপনার ফোন নম্বর *</label>
    <input class="inp" id="pPhone" inputmode="tel" maxlength="11" placeholder="01XXXXXXXXX">
-   <div class="hint">ক্রেতা এই নম্বরে কল করে যোগাযোগ করবে। নম্বরটি বিজ্ঞাপনে “কল করুন” চাপলেই দেখা যাবে।</div>
+   <div class="hint">ক্রেতা এই নম্বরে কল করে যোগাযোগ করবে। নম্বরটি বিজ্ঞাপনে লুকানো থাকবে — শুধু লগইন করা ব্যবহারকারী “নম্বর দেখুন” চাপলে দেখতে পাবেন।</div>
   </div>
 
   <div class="pstep" id="pstep3" style="display:none">
@@ -811,16 +811,21 @@ header{box-shadow:0 8px 28px rgba(0,60,40,.08)}
    <h2>QENZO-তে স্বাগতম</h2>
    <p class="sub">লগইন করলেই বিজ্ঞাপন দিতে, চ্যাট করতে আর পছন্দ সেভ করতে পারবেন।</p>
    <div class="signupInfo"><b>নতুন অ্যাকাউন্ট (সাইন আপ) খুলতে যা যা লাগবে</b>
-   পুরো নাম, মোবাইল নম্বর, ইমেইল, জেলা ও এলাকা/উপজেলা, আর অ্যাকাউন্টের ধরন (ক্রেতা / বিক্রেতা)। Google বা Facebook দিয়ে ঢুকলে নাম-ইমেইল ওখান থেকেই আসবে, বাকি তথ্য একবার পূরণ করতে হবে।</div>
-   <button class="social" onclick="socialLogin('Google')"><span class="g">G</span> Google দিয়ে লগইন</button>
-   <button class="social" onclick="socialLogin('Facebook')"><span class="f">f</span> Facebook দিয়ে লগইন</button>
-   <p class="fine" style="margin-top:2px">Google / Facebook দিয়ে লগইনই সবচেয়ে সহজ — এতে কোনো OTP খরচ হয় না।</p>
-   <div class="or">অথবা ইমেইলে OTP দিয়ে</div>
+   পুরো নাম, মোবাইল নম্বর, ইমেইল, জেলা ও এলাকা/উপজেলা, আর অ্যাকাউন্টের ধরন (ক্রেতা / বিক্রেতা)। Google দিয়ে ঢুকলে নাম-ইমেইল ওখান থেকেই আসবে, বাকি তথ্য একবার পূরণ করতে হবে।</div>
+   <button class="social" id="googleBtn" onclick="fbGoogleLogin()"><span class="g">G</span> Google দিয়ে লগইন</button>
+   <div class="or">অথবা ইমেইল ও পাসওয়ার্ড দিয়ে</div>
+   <div class="pkgPick" style="grid-template-columns:1fr 1fr;margin-top:0">
+    <button type="button" class="pkgOpt on" id="authModeLogin" onclick="setAuthMode('login')"><b>লগইন</b><span>আগের অ্যাকাউন্টে ঢুকুন</span></button>
+    <button type="button" class="pkgOpt" id="authModeSignup" onclick="setAuthMode('signup')"><b>নতুন অ্যাকাউন্ট</b><span>সাইন আপ করুন</span></button>
+   </div>
    <label class="fl">ইমেইল ঠিকানা</label>
    <input class="inp" id="emIn" type="email" autocomplete="email" placeholder="you@example.com">
+   <label class="fl">পাসওয়ার্ড</label>
+   <input class="inp" id="pwIn" type="password" autocomplete="current-password" placeholder="কমপক্ষে ৬ অক্ষর">
    <div class="err" id="phErr"></div>
-   <button class="cta" onclick="startEmailOtpFromLogin()">OTP পাঠান</button>
-   <p class="fine">ইমেইল একবার যাচাই করলেই যাচাইকৃত অবস্থা মনে থাকবে — বারবার OTP লাগবে না। লগইন করলে QENZO-র শর্তাবলি ও গোপনীয়তা নীতিতে সম্মতি দিচ্ছেন।</p>
+   <button class="cta" id="authBtn" onclick="fbEmailAuth()">লগইন করুন</button>
+   <button type="button" class="linkBtn" onclick="fbResetPassword()">পাসওয়ার্ড ভুলে গেছেন?</button>
+   <p class="fine">লগইন করলে QENZO-র শর্তাবলি ও গোপনীয়তা নীতিতে সম্মতি দিচ্ছেন।</p>
   </div>
  </div>
 </div>
@@ -855,28 +860,8 @@ header{box-shadow:0 8px 28px rgba(0,60,40,.08)}
    <div class="err" id="cpErr"></div>
    <button type="submit" class="cta">তথ্য সেভ করে অ্যাকাউন্ট সম্পূর্ণ করুন</button>
    <button type="button" class="resendBtn" onclick="skipComplete()">পরে করবো</button>
-   <p class="fine">এটি এখন ডেমো — তথ্য এই সেশনেই থাকে, রিলোড করলে মুছে যাবে। আসল সার্ভার চালু হলে তথ্য নিরাপদে ওয়েবসাইটে জমা থাকবে।</p>
+   <p class="fine">তথ্য সেভ হলে তা QENZO ডাটাবেসে জমা থাকবে — পরেরবার লগইন করলেও একই তথ্য পাবেন।</p>
   </form>
- </div>
-</div>
-
-<!-- email OTP modal -->
-<div class="overlay" id="emailOtpOv" onclick="if(event.target===this)closeEmailOtp()">
- <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="eotpTitle">
-  <button class="x" onclick="closeEmailOtp()" aria-label="বন্ধ করুন">✕</button>
-  <h2 id="eotpTitle">ইমেইল যাচাই করুন</h2>
-  <p class="sub" id="eotpSub"></p>
-  <div class="otpRow"><input class="inp" id="eotpIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="৬ সংখ্যার OTP কোড"></div>
-  <div class="otpMeta">
-   <span id="eotpTimer">মেয়াদ বাকি: ৫:০০</span>
-   <span id="eotpTries">চেষ্টা বাকি: ৫ বার</span>
-  </div>
-  <div class="otpHint" id="eotpDemo"></div>
-  <div class="err" id="eotpErr"></div>
-  <button class="cta" id="eotpVerifyBtn" onclick="verifyEmailOtp()">যাচাই করুন</button>
-  <button class="resendBtn" id="eotpResendBtn" onclick="resendEmailOtp()" disabled>আবার OTP পাঠান</button>
-  <button class="linkBtn" onclick="closeEmailOtp()">← বাতিল করুন</button>
-  <p class="fine">প্রতিবার নতুন ৬ সংখ্যার কোড তৈরি হয় — আগের কোড আর কাজ করবে না। কোড কারো সঙ্গে শেয়ার করবেন না। আসল সার্ভারে ইমেইল সার্ভিস দিয়ে কোড পাঠানো হবে; প্যাকেজ অনুযায়ী দিনে ১,০০০–২,০০০+ ইমেইল পাঠানো যাবে।</p>
  </div>
 </div>
 
@@ -1220,7 +1205,7 @@ function openAd(id,keepScroll){
   +'<div class="seller"><span class="avatar">'+esc(a.seller.charAt(0))+'</span><div>'
   +'<b>'+esc(a.seller)+((typeof VERIFIED_SELLERS!=='undefined'&&VERIFIED_SELLERS[a.seller])?ICON.check:'')+'</b>'
   +'<span>'+esc(a.since||'QENZO বিক্রেতা')+'</span></div></div>'
-  +'<div class="actRow"><button class="callBtn" id="callBtn" onclick="revealPhone(\''+a.phone+'\')">'+ICON.phone+'কল করুন</button>'
+  +'<div class="actRow"><button class="callBtn" id="callBtn" onclick="revealPhone()">'+ICON.phone+'নম্বর দেখুন</button>'
   +'<button class="chatBtn" onclick="openChat('+a.id+')">'+ICON.chat+'চ্যাট করুন</button>'
   +'<button class="ghostBtn" style="flex:0 0 56px" aria-label="শেয়ার" onclick="shareAd()">'+ICON.share+'</button>'
   +'<button class="ghostBtn" style="flex:0 0 56px;color:'+(state.favs[a.id]?'var(--red)':'var(--deep)')+'" aria-label="পছন্দ" onclick="toggleFav(event,'+a.id+')">'+ICON.heart+'</button></div>'
@@ -1237,7 +1222,7 @@ function galPick(btn,id,i){
  btn.classList.add('on');
  $('galMain').innerHTML=(a.photos&&a.photos.length?'<img src="'+esc(a.photos[i])+'" alt="'+esc(a.title)+'">':art(a.art,(a.hue+i*36)%360,a.id+i*7))+badges(a);
 }
-function revealPhone(p){$('callBtn').innerHTML=ICON.phone+bnPhone(p);toast('বিক্রেতাকে কল করুন: '+bnPhone(p))}
+function revealPhone(){if(!state.user){openLogin();toast('নম্বর দেখতে আগে লগইন করুন — এতে বিক্রেতার নম্বর নিরাপদ থাকে')}else toast('নম্বর পাওয়া যায়নি')}
 function shareAd(){
  var a=findAd(state.curAd);
  var txt='QENZO-তে দেখুন: '+(a?a.title:'')+' — '+(a?taka(a.price):'');
@@ -1482,7 +1467,7 @@ function submitAd(e){
  e.preventDefault();
  if(!$('pDesc').value.trim()){$('pErr').textContent='বর্ণনা লিখুন';$('pDesc').focus();return}
  var a=draftAd();
- a.id=Date.now();a.phone=$('pPhone').value.trim();a.since='আপনার বিজ্ঞাপন';a.mine=1;
+ a.id=Date.now();a.since='আপনার বিজ্ঞাপন';a.mine=1;
  a.spec={'ক্যাটাগরি':catName(a.cat),'এলাকা':a.area,'অবস্থা':a.cond};
  state.myAds.unshift(a);
  e.target.reset();$('pCat').value='mobile';
@@ -1672,7 +1657,7 @@ openAd=function(id,keepScroll){
   var d=document.createElement('div');d.className='maskedLine';
   d.style.cssText='width:100%;color:var(--mut);font-size:13px;margin-top:4px';
   var verifiedSeller=!!VERIFIED_SELLERS[a.seller];
-  d.innerHTML='ফোন: <b>'+maskPhone(a.phone)+'</b> (নিরাপত্তার জন্য লুকানো)'+(verifiedSeller?' • <span style="color:var(--g);font-weight:800">সম্পূর্ণ যাচাইকৃত বিক্রেতা</span>':'');
+  d.innerHTML='ফোন: <b>••• •••</b> (নিরাপত্তার জন্য লুকানো)'+(verifiedSeller?' • <span style="color:var(--g);font-weight:800">সম্পূর্ণ যাচাইকৃত বিক্রেতা</span>':'');
   seller.appendChild(d);
  }
  var link=document.querySelector('#detailBox .linkBtn');
@@ -1683,10 +1668,9 @@ openAd=function(id,keepScroll){
   link.parentNode.insertBefore(b,link);
  }
 };
-revealPhone=function(p){
+revealPhone=function(){
  if(!state.user){openLogin();toast('নম্বর দেখতে আগে লগইন করুন — এতে বিক্রেতার নম্বর নিরাপদ থাকে');return}
- $('callBtn').innerHTML=ICON.phone+bnPhone(p);
- toast('বিক্রেতাকে কল করুন: '+bnPhone(p));
+ toast('নম্বর পাওয়া যায়নি');
 };
 function recordSale(adId){
  if(!state.user){openLogin();toast('কিনতে আগে লগইন করুন');return}
@@ -1730,7 +1714,7 @@ submitAd=function(e){
  var cat=$('pCat').value,total=feeFor(cat)+pkgExtra(),pkg=payState.pkg;
  setTimeout(function(){
   var a=draftAd();
-  a.id=Date.now();a.phone=$('pPhone').value.trim();a.since='আপনার বিজ্ঞাপন';a.mine=1;
+  a.id=Date.now();a.since='আপনার বিজ্ঞাপন';a.mine=1;
   a.status='pending';a.pkg=pkg;a.feat=pkg==='standard'?0:1;a.paidFee=total;
   a.spec={'ক্যাটাগরি':catName(a.cat),'এলাকা':a.area,'অবস্থা':a.cond};
   state.myAds.unshift(a);
@@ -1810,10 +1794,10 @@ renderProfile=function(){
   +'</div></div>'
 
   +'<div class="panel"><h2>ভেরিফিকেশন সেন্টার</h2>'
-  +'<p style="color:var(--mut);margin-top:5px">ইমেইল ও NID যাচাই শেষ করলেই “সম্পূর্ণ যাচাইকৃত বিক্রেতা” ব্যাজ পাবেন — ক্রেতার আস্থা বাড়বে। ইমেইল একবার যাচাই করলেই মনে থাকবে, বারবার OTP লাগবে না।</p>'
+  +'<p style="color:var(--mut);margin-top:5px">ইমেইল ও NID যাচাই শেষ করলেই “সম্পূর্ণ যাচাইকৃত বিক্রেতা” ব্যাজ পাবেন — ক্রেতার আস্থা বাড়বে। ইমেইল যাচাইয়ের লিংকে একবার চাপ দিলেই যাচাই সম্পন্ন হবে।</p>'
   +'<label class="fl">যাচাই সম্পূর্ণতা — '+bn(pct)+'%</label>'
   +'<div class="progress" style="margin:6px 0 8px"><i style="width:'+pct+'%"></i></div>'
-  +vStepHtml('email','ইমেইল যাচাই (OTP)',u.verified.email?esc(u.email)+' — যাচাই সম্পন্ন, ব্যাজ সক্রিয়।':'ইমেইল দিয়ে “OTP পাঠান” চাপুন, তারপর ৬ সংখ্যার কোড বসান। কোডের মেয়াদ ৫ মিনিট।',u.verified.email,
+  +vStepHtml('email','ইমেইল যাচাই',u.verified.email?esc(u.email)+' — যাচাই সম্পন্ন, ব্যাজ সক্রিয়।':'“যাচাই লিংক পাঠান” চাপলে আপনার ইমেইলে লিংক যাবে — লিংকে চাপ দিয়ে আবার লগইন করুন।',u.verified.email,
      u.verified.email?'':'<input class="inp" id="vEmail" type="email" placeholder="আপনার ইমেইল" value="'+esc(u.email||'')+'" style="max-width:280px">')
   +vStepHtml('phone','ফোন নম্বর যাচাই','নম্বর যাচাই পরে আসবে — এখন ইমেইল যাচাই দিয়েই চলবে।',0,'','soon')
   +vStepHtml('nid','NID যাচাই','জাতীয় পরিচয়পত্রের নম্বর দিয়ে পরিচয় নিশ্চিত করুন। নম্বরটি কারো কাছে দেখানো হয় না।',u.verified.nid,
@@ -1844,7 +1828,7 @@ function vStepHtml(kind,title,desc,done,extra,state2){
   +(extra?'<div style="margin-top:9px">'+extra+'</div>':'')+'</div>'
   +(done?'<span class="vfy">'+ICON.check+'যাচাইকৃত</span>'
         :state2==='soon'?'<span class="vfy no">শীঘ্রই আসছে</span>'
-        :'<button class="aBtn ok" onclick="verifyStep(\''+kind+'\')">'+(kind==='email'?'OTP পাঠান':'যাচাই করুন')+'</button>')
+        :'<button class="aBtn ok" onclick="verifyStep(\''+kind+'\')">'+(kind==='email'?'যাচাই লিংক পাঠান':'যাচাই করুন')+'</button>')
   +'</div>';
 }
 function verifyStep(kind){
@@ -2012,7 +1996,7 @@ function renderGuide(){
    'দুই ধাপের যাচাই (2FA) চালু রাখুন এবং অচেনা সেশন লগআউট করুন।']],
   ['সাইন আপ ও আপনার তথ্য',[
    'সাইন আপে পুরো নাম, মোবাইল নম্বর, ইমেইল, জেলা ও এলাকা/উপজেলা এবং অ্যাকাউন্টের ধরন (ক্রেতা/বিক্রেতা) দিতে হয়।',
-   'Google/Facebook দিয়ে ঢুকলে নাম-ইমেইল ওখান থেকে আসে; মোবাইল নম্বর ও এলাকা একবার পূরণ করতে হয়।',
+   'Google দিয়ে ঢুকলে নাম-ইমেইল ওখান থেকে আসে; মোবাইল নম্বর ও এলাকা একবার পূরণ করতে হয়।',
    'সবার সামনে শুধু নাম, এলাকা আর যাচাই ব্যাজ দেখা যায়; ফোন নম্বর লুকানো থাকে।',
    'পুরো তথ্য শুধু QENZO অ্যাডমিন দেখতে পারেন — সাপোর্ট দেওয়া ও প্রতারণা যাচাইয়ের জন্য।',
    'প্রতারণা করলে অ্যাকাউন্ট ব্যান হবে এবং প্রয়োজনে তথ্য আইনশৃঙ্খলা বাহিনী বা ক্ষতিগ্রস্ত ব্যক্তিকে যথাযথ প্রক্রিয়ায় দেওয়া হতে পারে।']]
@@ -2170,12 +2154,12 @@ function acctPanelHtml(u){
   +row('সবার সামনে যা দেখা যায়',(u.name==='QENZO ব্যবহারকারী'?'নাম':u.name)+' • '+(u.area||'এলাকা')+' • যাচাই ব্যাজ')
   +'</div>'
   +'<label class="fl">যাচাই অবস্থা</label><div>'
-  +(u.verified.email?'<span class="vfy">'+ICON.check+'ইমেইল OTP যাচাইকৃত</span>':'<span class="vfy no">ইমেইল OTP যাচাই বাকি</span>')
+  +(u.verified.email?'<span class="vfy">'+ICON.check+'ইমেইল যাচাইকৃত</span>':'<span class="vfy no">ইমেইল যাচাই বাকি</span>')
   +'<span class="vfy no">ফোন যাচাই শীঘ্রই আসছে</span>'
   +(u.verified.nid?'<span class="vfy">'+ICON.check+'NID যাচাইকৃত</span>'
     :'<span class="vfy no">NID যাচাই '+(seller?'ঐচ্ছিক (বিক্রেতাদের জন্য)':'বিক্রেতাদের জন্য ঐচ্ছিক')+'</span>')
   +'</div>'
-  +'<div class="hint" style="margin-top:14px">গোপনীয়তা: সবার সামনে শুধু নাম, এলাকা আর যাচাই ব্যাজ দেখা যায়। ফোন নম্বর লুকানো থাকে ('+(u.phone?maskPhone(u.phone):'•••')+') — শুধু লগইন করা ব্যবহারকারী “নম্বর দেখুন” চাপলে দেখতে পান। পুরো তথ্য শুধু QENZO অ্যাডমিন দেখতে পারেন, সাপোর্ট ও প্রতারণা যাচাইয়ের জন্য। এটি এখন ডেমো — তথ্য এই সেশনেই থাকে; আসল সার্ভার চালু হলে নিরাপদে ওয়েবসাইটে জমা থাকবে।</div>'
+  +'<div class="hint" style="margin-top:14px">গোপনীয়তা: সবার সামনে শুধু নাম, এলাকা আর যাচাই ব্যাজ দেখা যায়। ফোন নম্বর লুকানো থাকে ('+(u.phone?maskPhone(u.phone):'•••')+') — শুধু লগইন করা ব্যবহারকারী “নম্বর দেখুন” চাপলে দেখতে পান। পুরো তথ্য শুধু QENZO অ্যাডমিন দেখতে পারেন, সাপোর্ট ও প্রতারণা যাচাইয়ের জন্য। তথ্য QENZO ডাটাবেসে জমা থাকে।</div>'
   +'</div>';
 }
 var _renderProfile2=renderProfile;
@@ -2189,6 +2173,529 @@ renderProfile=function(){
 <script>
 /* init additions */
 refreshCatSelects();renderFeed();renderRail();updateChatBadge();updateNotiBadge();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/* ===== Firebase (free Spark project qenzo-bd): Auth + Firestore ===== */
+var FB_CONFIG={apiKey:'AIzaSyAwNlIQmYQxDy8pxojPMnxrVeKOv4XqFS8',authDomain:'qenzo-bd.firebaseapp.com',
+ projectId:'qenzo-bd',storageBucket:'qenzo-bd.firebasestorage.app',messagingSenderId:'271050192147',
+ appId:'1:271050192147:web:f6e68724275a911a0cd6e6'};
+var fbAuth=null,fbDb=null,fbMode='login',fbExplicit=false,fbPromptedUid='',fbAdsError='',fbLocalSeq=1000000,fbIdMap={};
+function fbReady(){return !!(fbAuth&&fbDb)}
+function fbErrMsg(e){
+ var c=(e&&e.code)||'';
+ if(c==='auth/unauthorized-domain')return 'এই ওয়েবসাইটের ঠিকানা (ডোমেইন) এখনো Firebase-এ অনুমোদিত নয় (auth/unauthorized-domain)। Firebase Console → Authentication → Settings → Authorized domains-এ এই ডোমেইনটি যোগ করতে হবে, তারপর আবার চেষ্টা করুন।';
+ if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found')return 'ইমেইল বা পাসওয়ার্ড মেলেনি। ঠিক করে আবার চেষ্টা করুন, অথবা নতুন অ্যাকাউন্ট খুলুন।';
+ if(c==='auth/email-already-in-use')return 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে — “লগইন” বেছে পাসওয়ার্ড দিয়ে ঢুকুন।';
+ if(c==='auth/invalid-email')return 'সঠিক ইমেইল ঠিকানা দিন।';
+ if(c==='auth/weak-password')return 'পাসওয়ার্ড দুর্বল — কমপক্ষে ৬ অক্ষরের শক্ত পাসওয়ার্ড দিন।';
+ if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return 'Google লগইনের জানালা বন্ধ হয়ে গেছে — আবার চেষ্টা করুন।';
+ if(c==='auth/popup-blocked')return 'ব্রাউজার Google লগইনের জানালা আটকে দিয়েছে — পপ-আপ অনুমতি দিয়ে আবার চেষ্টা করুন।';
+ if(c==='auth/operation-not-allowed')return 'এই লগইন পদ্ধতি এখনো Firebase-এ চালু হয়নি (auth/operation-not-allowed)।';
+ if(c==='auth/too-many-requests')return 'অনেকবার চেষ্টা হয়েছে — কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।';
+ if(c==='auth/network-request-failed'||c==='unavailable')return 'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না — সংযোগ ঠিক করে আবার চেষ্টা করুন।';
+ if(c==='auth/requires-recent-login')return 'নিরাপত্তার জন্য আবার লগইন করে তারপর এই কাজটি করুন।';
+ if(c==='permission-denied')return 'ডাটাবেসে অনুমতি পাওয়া যায়নি (permission-denied) — Firestore Rules যাচাই করতে হবে।';
+ return 'কাজটি হয়নি'+(c?' ('+c+')':'')+' — আবার চেষ্টা করুন। সমস্যা থাকলে সাপোর্ট টিকিট খুলুন।';
+}
+function fbNeedDb(errEl){
+ if(fbReady())return true;
+ var m='ডাটাবেস লোড হয়নি — ইন্টারনেট সংযোগ ঠিক করে পেজটি আবার লোড করুন।';
+ if(errEl)$(errEl).textContent=m;else toast(m);
+ return false;
+}
+function setAuthMode(m){
+ fbMode=m;
+ $('authModeLogin').classList.toggle('on',m==='login');
+ $('authModeSignup').classList.toggle('on',m==='signup');
+ $('authBtn').textContent=m==='signup'?'নতুন অ্যাকাউন্ট খুলুন':'লগইন করুন';
+ $('pwIn').setAttribute('autocomplete',m==='signup'?'new-password':'current-password');
+ $('phErr').textContent='';
+}
+openLogin=function(){
+ if(state.user){go('profile');return}
+ $('loginStep1').style.display='';$('phErr').textContent='';$('pwIn').value='';
+ $('loginOv').classList.add('on');
+ setTimeout(function(){$('emIn').focus()},80);
+};
+function fbBusy(b){
+ $('authBtn').disabled=b;$('googleBtn').disabled=b;
+ $('authBtn').textContent=b?'অপেক্ষা করুন…':(fbMode==='signup'?'নতুন অ্যাকাউন্ট খুলুন':'লগইন করুন');
+}
+function fbEmailAuth(){
+ if(!fbNeedDb('phErr'))return;
+ var em=$('emIn').value.trim().toLowerCase(),pw=$('pwIn').value;
+ if(!validEmail(em)){$('phErr').textContent='সঠিক ইমেইল ঠিকানা দিন';$('emIn').focus();return}
+ if(pw.length<6){$('phErr').textContent='পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে';$('pwIn').focus();return}
+ $('phErr').textContent='';fbBusy(true);fbExplicit=true;
+ var p=fbMode==='signup'?fbAuth.createUserWithEmailAndPassword(em,pw)
+                         :fbAuth.signInWithEmailAndPassword(em,pw);
+ p.then(function(cred){
+   fbBusy(false);
+   if(fbMode==='signup'&&cred.user&&!cred.user.emailVerified){
+    cred.user.sendEmailVerification().then(function(){
+     toast('অ্যাকাউন্ট তৈরি হয়েছে — ইমেইলে যাচাইয়ের লিংক পাঠানো হয়েছে, ইনবক্স দেখুন');
+    },function(){});
+   }
+  },function(e){fbBusy(false);fbExplicit=false;$('phErr').textContent=fbErrMsg(e)});
+}
+function fbGoogleLogin(){
+ if(!fbNeedDb('phErr'))return;
+ $('phErr').textContent='';fbBusy(true);fbExplicit=true;
+ var provider=new firebase.auth.GoogleAuthProvider();
+ fbAuth.signInWithPopup(provider).then(function(){fbBusy(false)},
+  function(e){fbBusy(false);fbExplicit=false;$('phErr').textContent=fbErrMsg(e)});
+}
+socialLogin=function(via){
+ if(via==='Google'){fbGoogleLogin();return}
+ toast(via+' দিয়ে লগইন এখনো চালু হয়নি — Google অথবা ইমেইল ও পাসওয়ার্ড দিয়ে ঢুকুন');
+};
+function fbResetPassword(){
+ if(!fbNeedDb('phErr'))return;
+ var em=$('emIn').value.trim().toLowerCase();
+ if(!validEmail(em)){$('phErr').textContent='আগে আপনার ইমেইল ঠিকানাটি লিখুন';$('emIn').focus();return}
+ fbAuth.sendPasswordResetEmail(em).then(function(){
+  $('phErr').textContent='';toast('পাসওয়ার্ড বদলানোর লিংক '+em+' ঠিকানায় পাঠানো হয়েছে — ইনবক্স দেখুন');
+ },function(e){$('phErr').textContent=fbErrMsg(e)});
+}
+/* legacy email-OTP entry points are retired: real Auth replaces them */
+startEmailOtpFromLogin=function(){fbEmailAuth()};
+startEmailOtp=function(){toast('OTP লগইন আর নেই — ইমেইল ও পাসওয়ার্ড অথবা Google দিয়ে লগইন করুন');openLogin()};
+verifyEmailOtp=function(){};
+resendEmailOtp=function(){};
+closeEmailOtp=function(){};
+setUser=function(name,via,phone){
+ state.user={name:name,via:via,phone:phone||'',uid:'',email:'',district:'',upazila:'',accountType:'',
+  area:'ঢাকা',bio:'',shop:'',isShop:false,avColor:AV_COLORS[0],photo:'',twoStep:false,
+  verified:{phone:0,email:0,nid:0}};
+ $('loginBtn').style.display='none';$('userChip').style.display='flex';
+ $('chipAv').style.background=state.user.avColor;
+ $('chipAv').textContent=name.charAt(0);$('chipName').textContent=name.split(' ')[0];
+ closeOv('loginOv');
+};
+function applyFbUser(fbUser,data){
+ var provider=(fbUser.providerData&&fbUser.providerData[0]&&fbUser.providerData[0].providerId)||'';
+ var via=provider==='google.com'?'Google':'ইমেইল ও পাসওয়ার্ড';
+ var name=(data&&data.name)||fbUser.displayName||'QENZO ব্যবহারকারী';
+ state.user={uid:fbUser.uid,name:name,via:via,
+  phone:(data&&data.phone)||'',email:fbUser.email||(data&&data.email)||'',
+  district:(data&&data.district)||'',upazila:(data&&data.area)||'',
+  accountType:(data&&data.type)||'',
+  area:(data&&data.area)?((data.area)+(data.district?', '+data.district:'')):'ঢাকা',
+  bio:(data&&data.bio)||'',shop:(data&&data.shop)||'',isShop:!!(data&&data.isShop),
+  avColor:AV_COLORS[0],photo:fbUser.photoURL||'',twoStep:false,
+  verified:{phone:0,email:fbUser.emailVerified?1:0,nid:(data&&data.nidVerified)?1:0}};
+ $('loginBtn').style.display='none';$('userChip').style.display='flex';
+ $('chipAv').style.background=state.user.avColor;
+ $('chipAv').innerHTML=state.user.photo?'<img src="'+esc(state.user.photo)+'" alt="আপনার প্রোফাইল ছবি">':esc(name.charAt(0));
+ $('chipName').textContent=name.split(' ')[0];
+ closeOv('loginOv');
+}
+function ensureUserDoc(fbUser){
+ var ref=fbDb.collection('users').doc(fbUser.uid);
+ return ref.get().then(function(snap){
+  if(snap.exists)return snap.data();
+  var data={name:fbUser.displayName||'',phone:'',email:fbUser.email||'',district:'',area:'',
+   type:'buyer',createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+   verifiedEmail:!!fbUser.emailVerified};
+  return ref.set(data).then(function(){return data});
+ });
+}
+function onFbAuth(fbUser){
+ if(!fbUser){
+  if(state.user&&state.user.uid){state.user=null;state.myAds=[];TICKETS.length=0;
+   $('loginBtn').style.display='';$('userChip').style.display='none';renderFeed();loadApprovedAds();}
+  return;
+ }
+ ensureUserDoc(fbUser).then(function(data){
+  applyFbUser(fbUser,data);
+  if(fbExplicit){toast('স্বাগতম, '+state.user.name+'!');fbExplicit=false}
+  loadApprovedAds();loadMyAds();loadMyTickets();
+  if(!profileComplete(state.user)&&fbPromptedUid!==fbUser.uid){
+   fbPromptedUid=fbUser.uid;setTimeout(openComplete,420);
+  }
+ },function(e){
+  applyFbUser(fbUser,null);fbExplicit=false;
+  toast('লগইন হয়েছে, কিন্তু প্রোফাইলের তথ্য ডাটাবেসে সেভ/লোড হয়নি: '+fbErrMsg(e));
+  loadApprovedAds();loadMyAds();loadMyTickets();
+ });
+}
+logout=function(){
+ function clear(){
+  state.user=null;state.myAds=[];TICKETS.length=0;fbPromptedUid='';
+  $('loginBtn').style.display='';$('userChip').style.display='none';$('pmenu').classList.remove('on');
+  renderFeed();go('home');toast('লগআউট হয়েছে। আবার আসবেন!');
+ }
+ if(fbAuth){fbAuth.signOut().then(clear,function(e){toast(fbErrMsg(e))})}
+ else clear();
+};
+/* ===== ads from Firestore ===== */
+function fbLocalId(docId){
+ if(!fbIdMap[docId])fbIdMap[docId]=++fbLocalSeq;
+ return fbIdMap[docId];
+}
+function mapAd(doc){
+ var d=doc.data()||{};
+ var ms=(d.createdAt&&d.createdAt.toMillis)?d.createdAt.toMillis():Date.now();
+ var cat=d.category||'mobile';
+ var catObj=CATS.filter(function(c){return c.id===cat})[0];
+ return {id:fbLocalId(doc.id),docId:doc.id,ownerUid:d.ownerUid||'',
+  title:d.title||'',cat:cat,art:ART_FOR[cat]||'generic',
+  hue:(typeof d.hue==='number')?d.hue:(catObj?catObj.hue:152),
+  price:+d.price||0,area:d.area||'',district:d.district||'',
+  h:Math.max(0,(Date.now()-ms)/3600000),createdMs:ms,
+  cond:d.condition||'ব্যবহৃত — ভালো',desc:d.description||'',
+  seller:d.sellerName||'QENZO বিক্রেতা',since:'QENZO বিক্রেতা',
+  status:d.status||'pending',paid:d.paid===true,fee:+d.fee||0,paidFee:+d.fee||0,
+  pkg:d.pkg||'standard',feat:(d.pkg&&d.pkg!=='standard')?1:0,
+  views:+d.views||0,photo:'',photos:[],
+  mine:(state.user&&state.user.uid&&d.ownerUid===state.user.uid)?1:0,
+  spec:{'ক্যাটাগরি':catName(cat),'এলাকা':d.area||'','অবস্থা':d.condition||'ব্যবহৃত — ভালো'}};
+}
+allAds=function(){
+ var seen={},out=[];
+ ads.concat(state.myAds).forEach(function(a){
+  var k=a.docId||('id'+a.id);if(seen[k])return;seen[k]=1;out.push(a);
+ });
+ return out;
+};
+visibleAds=function(){return allAds().filter(function(a){return adStatus(a)==='approved'})};
+isPaidAd=function(a){return !!(a.paid||a.feat||a.paidFee||(a.pkg&&a.pkg!=='standard'))};
+function sortPaidNewest(list){
+ return list.sort(function(x,y){
+  return (isPaidAd(y)-isPaidAd(x))||((y.createdMs||0)-(x.createdMs||0))||((x.h||0)-(y.h||0));
+ });
+}
+renderFeed=function(skeleton){
+ var draw=function(){
+  var q=($('heroQ').value||'').trim();
+  var area=$('fArea').value,sort=$('fSort').value;
+  var list=filteredAds().slice();
+  if(sort==='low')list.sort(function(x,y){return x.price-y.price});
+  else if(sort==='high')list.sort(function(x,y){return y.price-x.price});
+  else sortPaidNewest(list);
+  $('feedTitle').textContent=state.cat==='all'?'সর্বশেষ বিজ্ঞাপন':catName(state.cat);
+  $('feedSub').textContent=(area==='সারা বাংলাদেশ'?'সারা বাংলাদেশ':area)+' থেকে '+(q?'“'+q+'” খোঁজার ফলাফল':'সর্বশেষ পোস্ট');
+  $('fCount').textContent=bn(list.length)+'টি বিজ্ঞাপন';
+  $('feed').innerHTML=list.length?list.map(cardHtml).join('')
+   :(fbAdsError?emptyHtml('বিজ্ঞাপন লোড হয়নি',esc(fbAdsError),
+     '<button class="loginBtn" onclick="loadApprovedAds()">আবার চেষ্টা করুন</button>')
+    :(visibleAds().length?emptyHtml('কিছু পাওয়া যায়নি','অন্য কিওয়ার্ড, ক্যাটাগরি বা এলাকা দিয়ে খুঁজে দেখুন।',
+     '<button class="loginBtn" onclick="resetFilters()">সব বিজ্ঞাপন দেখুন</button>'):emptyAdsHtml()));
+  renderRail();
+ };
+ if(skeleton){
+  $('feed').innerHTML=[1,2,3,4].map(function(){return '<div class="skel"><div class="s1"></div><div class="s2"></div><div class="s3"></div></div>'}).join('');
+  clearTimeout(feedTimer);feedTimer=setTimeout(draw,380);
+ }else draw();
+};
+renderRail=function(){
+ var paid=sortPaidNewest(filteredAds().filter(isPaidAd));
+ $('rail').innerHTML=paid.length?paid.map(cardHtml).join('')
+  :(fbAdsError?emptyHtml('বিজ্ঞাপন লোড হয়নি',esc(fbAdsError),
+     '<button class="loginBtn" onclick="loadApprovedAds()">আবার চেষ্টা করুন</button>')
+   :(visibleAds().length?emptyHtml('এই খোঁজে কোনো পেইড বিজ্ঞাপন নেই','ক্যাটাগরি বা খোঁজ বদলে দেখুন, অথবা নিজের বিজ্ঞাপনটি পেইড করে সবার আগে রাখুন।',
+     '<button class="postBtn" onclick="goPost()">＋ বিজ্ঞাপন দিন</button>')
+    :emptyHtml('এখনো কোনো পেইড বিজ্ঞাপন নেই — প্রথম বিজ্ঞাপনটি দিন','টাকা দিয়ে বিজ্ঞাপন দিলেই তা এখানে সবার আগে দেখাবে।',
+     '<button class="postBtn" onclick="goPost()">＋ বিজ্ঞাপন দিন</button>')));
+};
+function loadApprovedAds(){
+ if(!fbReady()){fbAdsError='ডাটাবেস লোড হয়নি — ইন্টারনেট সংযোগ ঠিক করে পেজটি আবার লোড করুন।';renderFeed();return}
+ fbDb.collection('ads').where('status','==','approved').get().then(function(snap){
+  fbAdsError='';
+  ads=snap.docs.map(mapAd);
+  renderCats();renderFeed();
+ },function(e){
+  fbAdsError=fbErrMsg(e);ads=[];renderCats();renderFeed();
+ });
+}
+function loadMyAds(){
+ if(!fbReady()||!state.user||!state.user.uid)return;
+ fbDb.collection('ads').where('ownerUid','==',state.user.uid).get().then(function(snap){
+  state.myAds=sortPaidNewest(snap.docs.map(mapAd));
+  renderFeed();
+  if($('v-profile').classList.contains('on'))renderProfile();
+ },function(e){toast('আপনার বিজ্ঞাপন লোড হয়নি: '+fbErrMsg(e))});
+}
+goPost=function(){
+ if(!state.user||!state.user.uid){openLogin();toast('বিজ্ঞাপন দিতে আগে লগইন করুন');return}
+ go('post');setPostStep(1);renderPicks();priceHint();
+ if(state.user.phone&&!$('pPhone').value)$('pPhone').value=state.user.phone;
+};
+submitAd=function(e){
+ e.preventDefault();
+ if(!state.user||!state.user.uid){openLogin();toast('বিজ্ঞাপন দিতে আগে লগইন করুন');return}
+ if(!fbNeedDb('pErr'))return;
+ var title=$('pTitle').value.trim(),price=+$('pPrice').value||0,
+     phone=$('pPhone').value.trim(),desc=$('pDesc').value.trim();
+ if(!title){$('pErr').textContent='শিরোনাম দিন';return}
+ if(!(price>0)){$('pErr').textContent='সঠিক দাম দিন';return}
+ if(!/^01[3-9]\d{8}$/.test(phone)){$('pErr').textContent='সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন';return}
+ if(!desc){$('pErr').textContent='বর্ণনা লিখুন';$('pDesc').focus();return}
+ var cat=$('pCat').value,fee=feeFor(cat)+pkgExtra(),pkg=payState.pkg;
+ /* seller phone never goes in the publicly readable ad document;
+    it is stored separately in contacts/{adId} for signed-in reveal only */
+ var data={ownerUid:state.user.uid,title:title,category:cat,price:price,
+  area:$('pArea').value,district:state.user.district||$('pArea').value,
+  description:desc,paid:true,fee:fee,status:'pending',
+  createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+  sellerName:(state.user.isShop&&state.user.shop)?state.user.shop:state.user.name,
+  condition:$('pCond').value,pkg:pkg,hue:state.pickHue};
+ var btn=$('pSubmit');btn.disabled=true;btn.textContent='জমা হচ্ছে…';$('pErr').textContent='';
+ var adRef=fbDb.collection('ads').doc();
+ var batch=fbDb.batch();
+ batch.set(adRef,data);
+ batch.set(fbDb.collection('contacts').doc(adRef.id),{
+  ownerUid:state.user.uid,phone:phone,
+  createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ batch.commit().then(function(){
+  var local=mapAd({id:adRef.id,data:function(){return {
+   ownerUid:data.ownerUid,title:data.title,category:data.category,price:data.price,
+   area:data.area,district:data.district,description:data.description,
+   paid:true,fee:data.fee,status:'pending',sellerName:data.sellerName,
+   condition:data.condition,pkg:data.pkg,hue:data.hue,createdAt:{toMillis:function(){return Date.now()}}}}});
+  state.myAds.unshift(local);
+  e.target.reset();state.postPhotos=[];renderPostPhotos();payState.pkg='standard';
+  refreshCatSelects();btn.disabled=false;
+  state.cat='all';$('heroCat').value='all';$('heroQ').value='';
+  $('fArea').value='সারা বাংলাদেশ';state.area='সারা বাংলাদেশ';
+  renderCats();renderFeed();go('profile');
+  toast('বিজ্ঞাপন জমা হয়েছে ('+taka(fee)+' ফি) — এখন অনুমোদনের অপেক্ষায়, প্রোফাইলে দেখতে পাবেন। পেমেন্টের TxID সাপোর্ট টিকিটে জানান।');
+ },function(err){
+  btn.disabled=false;renderFee();
+  $('pErr').textContent='বিজ্ঞাপন জমা হয়নি: '+fbErrMsg(err);
+ });
+};
+/* ===== seller phone reveal: contacts/{adId}, signed-in users only ===== */
+revealPhone=function(){
+ if(!state.user||!state.user.uid||!(fbAuth&&fbAuth.currentUser)){
+  openLogin();
+  toast('নম্বর দেখতে আগে লগইন করুন — এতে বিক্রেতার নম্বর নিরাপদ থাকে');
+  return;
+ }
+ if(!fbNeedDb())return;
+ var a=findAd(state.curAd),btn=$('callBtn');
+ if(!btn)return;
+ if(!a||!a.docId){
+  btn.innerHTML=ICON.phone+'নম্বর পাওয়া যায়নি';
+  toast('নম্বর পাওয়া যায়নি');
+  return;
+ }
+ var adId=state.curAd,uid=state.user.uid;
+ function stillCurrent(){
+  return state.curAd===adId&&state.user&&state.user.uid===uid&&$('callBtn');
+ }
+ btn.disabled=true;
+ btn.innerHTML=ICON.phone+'নম্বর আনা হচ্ছে…';
+ fbDb.collection('contacts').doc(a.docId).get().then(function(snap){
+  if(!stillCurrent())return;
+  var phone=snap.exists?(snap.data()||{}).phone:'';
+  btn.disabled=false;
+  if(typeof phone!=='string'||!/^01[3-9]\d{8}$/.test(phone)){
+   btn.innerHTML=ICON.phone+'নম্বর পাওয়া যায়নি';
+   toast('নম্বর পাওয়া যায়নি');
+   return;
+  }
+  btn.innerHTML=ICON.phone+bnPhone(phone);
+  toast('বিক্রেতাকে কল করুন: '+bnPhone(phone));
+ },function(err){
+  if(!stillCurrent())return;
+  btn.disabled=false;
+  btn.innerHTML=ICON.phone+'নম্বর দেখুন';
+  toast('নম্বর আনা যায়নি: '+fbErrMsg(err));
+ });
+};
+/* ===== complete profile / edit profile -> users/{uid} ===== */
+var _openComplete=openComplete;
+openComplete=function(){
+ _openComplete();
+ if(state.user&&state.user.email){$('cpEmail').value=state.user.email;$('cpEmail').readOnly=true}
+};
+skipComplete=function(){
+ closeOv('completeOv');
+ toast('ঠিক আছে — প্রোফাইল থেকে যেকোনো সময় তথ্য সম্পূর্ণ করতে পারবেন');
+ if(state.user)go('profile');
+};
+submitComplete=function(e){
+ e.preventDefault();
+ var u=state.user;if(!u||!u.uid){openLogin();return}
+ if(!fbNeedDb('cpErr'))return;
+ var name=$('cpName').value.trim(),phone=$('cpPhone').value.trim(),
+     district=$('cpDistrict').value,upazila=$('cpUpazila').value.trim(),type=$('cpType').value;
+ if(name.length<3){$('cpErr').textContent='পুরো নাম লিখুন';$('cpName').focus();return}
+ if(!/^01[3-9]\d{8}$/.test(phone)){$('cpErr').textContent='সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)';$('cpPhone').focus();return}
+ if(!district){$('cpErr').textContent='জেলা বেছে নিন';$('cpDistrict').focus();return}
+ if(!upazila){$('cpErr').textContent='এলাকা / উপজেলা লিখুন';$('cpUpazila').focus();return}
+ var btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='সেভ হচ্ছে…';
+ $('cpErr').textContent='';
+ fbDb.collection('users').doc(u.uid).set({
+  name:name,phone:phone,email:u.email,district:district,area:upazila,type:type,
+  verifiedEmail:!!(fbAuth.currentUser&&fbAuth.currentUser.emailVerified),
+  updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+ },{merge:true}).then(function(){
+  btn.disabled=false;btn.textContent='তথ্য সেভ করে অ্যাকাউন্ট সম্পূর্ণ করুন';
+  u.name=name;u.phone=phone;u.district=district;u.upazila=upazila;
+  u.area=upazila+', '+district;u.accountType=type;
+  $('chipName').textContent=name.split(' ')[0];
+  if(!u.photo)$('chipAv').textContent=name.charAt(0);
+  closeOv('completeOv');
+  toast('স্বাগতম, '+name+'! আপনার তথ্য ডাটাবেসে সেভ হয়েছে');
+  go('profile');
+ },function(err){
+  btn.disabled=false;btn.textContent='তথ্য সেভ করে অ্যাকাউন্ট সম্পূর্ণ করুন';
+  $('cpErr').textContent='তথ্য সেভ হয়নি: '+fbErrMsg(err);
+ });
+};
+var _fillEdit=fillEdit;
+fillEdit=function(){
+ _fillEdit();
+ if(state.user&&state.user.email){$('eEmail').value=state.user.email;$('eEmail').readOnly=true}
+};
+saveProfile=function(e){
+ e.preventDefault();
+ var u=state.user;if(!u||!u.uid){openLogin();return}
+ if(!fbNeedDb('eErr'))return;
+ var name=$('eName').value.trim(),phone=$('ePhone').value.trim();
+ var district=$('eDistrict').value,upazila=$('eUpazila').value.trim();
+ if(!name){$('eErr').textContent='পুরো নাম দিন';return}
+ if(!/^01[3-9]\d{8}$/.test(phone)){$('eErr').textContent='সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন';return}
+ if(!district){$('eErr').textContent='জেলা বেছে নিন';return}
+ if(!upazila){$('eErr').textContent='এলাকা / উপজেলা লিখুন';return}
+ if(editShop&&!$('eShop').value.trim()){$('eErr').textContent='দোকানের নাম দিন';return}
+ var btn=e.target.querySelector('button[type=submit]');
+ if(btn){btn.disabled=true;btn.textContent='সেভ হচ্ছে…'}
+ $('eErr').textContent='';
+ fbDb.collection('users').doc(u.uid).set({
+  name:name,phone:phone,email:u.email,district:district,area:upazila,
+  type:$('eType').value,bio:$('eBio').value.trim(),
+  shop:$('eShop').value.trim(),isShop:editShop,
+  verifiedEmail:!!(fbAuth.currentUser&&fbAuth.currentUser.emailVerified),
+  updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+ },{merge:true}).then(function(){
+  if(btn){btn.disabled=false;btn.textContent='প্রোফাইল সেভ করুন'}
+  u.name=name;u.phone=phone;u.district=district;u.upazila=upazila;
+  u.area=upazila+', '+district;u.accountType=$('eType').value;
+  u.bio=$('eBio').value.trim();u.avColor=editColor;u.isShop=editShop;
+  u.shop=$('eShop').value.trim();u.photo=editPhoto||u.photo;
+  $('chipAv').style.background=u.avColor;
+  $('chipAv').innerHTML=u.photo?'<img src="'+esc(u.photo)+'" alt="আপনার প্রোফাইল ছবি">':esc(name.charAt(0));
+  $('chipName').textContent=name.split(' ')[0];
+  toast('প্রোফাইল ডাটাবেসে সেভ হয়েছে');
+  go('profile');
+ },function(err){
+  if(btn){btn.disabled=false;btn.textContent='প্রোফাইল সেভ করুন'}
+  $('eErr').textContent='প্রোফাইল সেভ হয়নি: '+fbErrMsg(err);
+ });
+};
+/* ===== support tickets + reports -> Firestore ===== */
+function mapTicket(doc){
+ var d=doc.data()||{};
+ var ms=(d.createdAt&&d.createdAt.toMillis)?d.createdAt.toMillis():Date.now();
+ return {id:doc.id,docId:doc.id,by:state.user?state.user.name:(d.name||''),
+  phone:d.phone||'',cat:d.category||'অন্যান্য',subject:d.subject||'',msg:d.message||'',
+  time:ago(Math.max(0,(Date.now()-ms)/3600000)),createdMs:ms,
+  status:d.status||'open',replies:Array.isArray(d.replies)?d.replies:[],acct:''};
+}
+function loadMyTickets(){
+ if(!fbReady()||!state.user||!state.user.uid)return;
+ fbDb.collection('tickets').where('ownerUid','==',state.user.uid).get().then(function(snap){
+  var list=snap.docs.map(mapTicket);
+  list.sort(function(x,y){return (y.createdMs||0)-(x.createdMs||0)});
+  TICKETS.length=0;list.forEach(function(t){TICKETS.push(t)});
+  if($('v-support').classList.contains('on'))renderSupport();
+ },function(e){toast('আপনার সাপোর্ট টিকিট লোড হয়নি: '+fbErrMsg(e))});
+}
+createTicket=function(e){
+ e.preventDefault();
+ var u=state.user;
+ if(!u||!u.uid){openLogin();toast('সাপোর্ট টিকিট খুলতে আগে লগইন করুন');return}
+ if(!fbNeedDb('tErr'))return;
+ var sub=$('tSubject').value.trim(),msg=$('tMsg').value.trim();
+ if(!sub||!msg){$('tErr').textContent='শিরোনাম ও বিস্তারিত দুটোই লিখুন';return}
+ var btn=e.target.querySelector('button[type=submit]');
+ if(btn){btn.disabled=true;btn.textContent='পাঠানো হচ্ছে…'}
+ $('tErr').textContent='';
+ var data={ownerUid:u.uid,name:u.name,email:u.email||'',phone:u.phone||'',
+  subject:sub,message:msg,category:$('tCat').value,status:'open',
+  createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+ fbDb.collection('tickets').add(data).then(function(ref){
+  TICKETS.unshift({id:ref.id,docId:ref.id,by:u.name,phone:u.phone||'',
+   cat:data.category,subject:sub,msg:msg,time:'এইমাত্র',createdMs:Date.now(),
+   status:'open',replies:[],acct:''});
+  toast('টিকিট পাঠানো হয়েছে — QENZO টিম শীঘ্রই উত্তর দেবে');
+  renderSupport();
+ },function(err){
+  if(btn){btn.disabled=false;btn.textContent='টিকিট পাঠান'}
+  $('tErr').textContent='টিকিট পাঠানো হয়নি: '+fbErrMsg(err);
+ });
+};
+submitReport=function(){
+ var u=state.user;
+ if(!u||!u.uid){closeOv('reportOv');openLogin();toast('রিপোর্ট করতে আগে লগইন করুন');return}
+ if(!fbNeedDb())return;
+ var a=findAd(state.curAd);
+ var btn=document.querySelector('#reportOv .cta');
+ if(btn){btn.disabled=true;btn.textContent='পাঠানো হচ্ছে…'}
+ fbDb.collection('reports').add({
+  ownerUid:u.uid,reporterName:u.name,reporterEmail:u.email||'',reporterPhone:u.phone||'',
+  adId:a?(a.docId||String(a.id)):'',adTitle:a?a.title:'',
+  adOwnerUid:a?(a.ownerUid||''):'',reason:state.reportSel,status:'open',
+  createdAt:firebase.firestore.FieldValue.serverTimestamp()
+ }).then(function(){
+  if(btn){btn.disabled=false;btn.textContent='রিপোর্ট পাঠান'}
+  closeOv('reportOv');
+  toast('ধন্যবাদ! “'+state.reportSel+'” রিপোর্টটি QENZO টিম যাচাই করবে');
+ },function(err){
+  if(btn){btn.disabled=false;btn.textContent='রিপোর্ট পাঠান'}
+  toast('রিপোর্ট পাঠানো হয়নি: '+fbErrMsg(err));
+ });
+};
+/* ===== account security: real password change / email verification ===== */
+changePassword=function(){
+ var a=$('pw1').value,b=$('pw2').value;
+ if(a.length<6){$('pwErr').textContent='পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে';return}
+ if(a!==b){$('pwErr').textContent='দুটি পাসওয়ার্ড মেলেনি';return}
+ var cu=fbAuth&&fbAuth.currentUser;
+ if(!cu){$('pwErr').textContent='আগে লগইন করুন';return}
+ var isPw=(cu.providerData||[]).some(function(p){return p.providerId==='password'});
+ if(!isPw){$('pwErr').textContent='Google অ্যাকাউন্টের পাসওয়ার্ড Google থেকেই বদলাতে হয়।';return}
+ $('pwErr').textContent='';
+ cu.updatePassword(a).then(function(){
+  $('pw1').value='';$('pw2').value='';toast('পাসওয়ার্ড বদলানো হয়েছে');
+ },function(e){$('pwErr').textContent=fbErrMsg(e)});
+};
+verifyStep=function(kind){
+ var u=state.user;if(!u)return;
+ if(kind==='email'){
+  var cu=fbAuth&&fbAuth.currentUser;
+  if(!cu){toast('আগে লগইন করুন');return}
+  if(cu.emailVerified){u.verified.email=1;renderProfile();return}
+  cu.sendEmailVerification().then(function(){
+   toast('যাচাইয়ের লিংক '+cu.email+' ঠিকানায় পাঠানো হয়েছে — লিংকে চাপ দিয়ে আবার লগইন করুন');
+  },function(e){toast(fbErrMsg(e))});
+  return;
+ }
+ toast(kind==='nid'?'NID যাচাই এখনো চালু হয়নি — শীঘ্রই আসছে':'ফোন নম্বর যাচাই এখনো চালু হয়নি — শীঘ্রই আসছে');
+};
+toggle2fa=function(){toast('দুই ধাপের যাচাই (2FA) এখনো চালু হয়নি — শীঘ্রই আসছে')};
+$('pwIn').addEventListener('keydown',function(e){if(e.key==='Enter')fbEmailAuth()});
+/* ===== init Firebase ===== */
+(function(){
+ if(typeof firebase==='undefined'||!firebase.initializeApp){
+  fbAdsError='ডাটাবেস লোড হয়নি — ইন্টারনেট সংযোগ ঠিক করে পেজটি আবার লোড করুন।';
+  renderFeed();return;
+ }
+ try{
+  if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+  fbAuth=firebase.auth();fbDb=firebase.firestore();
+  fbAuth.onAuthStateChanged(onFbAuth);
+  loadApprovedAds();
+ }catch(e){
+  fbAdsError=fbErrMsg(e);renderFeed();
+ }
+})();
 </script>
 
 </body>
